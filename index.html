@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Starknet Invoice Check · Native USDC</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap nav">
+<div class="word"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#222b32"/><path d="M9 11h13M9 16h7M9 21h4M17 22l3 3 7-9" fill="none" stroke="#a0efd4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Invoice Check</div>
+<div class="navright"><span class="network">Starknet Mainnet</span><button type="button" id="lang">中文</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><div class="eyebrow">STARKNET &nbsp;/&nbsp; NATIVE USDC</div>
+<h1 data-cn="核对一笔收款">Reconcile a payment</h1>
+<p data-cn="用收款地址、应收金额和交易哈希核对公开收据。无需连接钱包。">Compare a public receipt with your invoice. No wallet connection.</p></div>
+<div class="switch"><button id="demo" aria-pressed="true" data-cn="演示">Example</button><button id="live" aria-pressed="false" data-cn="查主网">Live lookup</button></div>
+</div>
+<div class="grid">
+<section class="card">
+<div class="cap"><h2 data-cn="发票信息">Invoice details</h2><span class="tag" id="source"></span></div>
+<form id="form" autocomplete="off">
+<fieldset id="fields">
+<label for="tx" data-cn="交易哈希">Transaction hash</label>
+<input id="tx" placeholder="0x…" spellcheck="false" required>
+<label for="to" data-cn="收款地址">Recipient address</label>
+<input id="to" placeholder="0x…" spellcheck="false" required>
+<label for="amount" data-cn="应收金额">Expected amount</label>
+<div class="money"><input id="amount" inputmode="decimal" placeholder="0.000000" required><b>USDC</b></div>
+<details id="extra"><summary data-cn="指定付款地址（选填）">Check a specific payer (optional)</summary>
+<label for="payer" data-cn="转出地址">Sender address</label><input id="payer" placeholder="0x…" spellcheck="false"></details>
+<div class="scenarios" id="scenarios"><span data-cn="试一试">Try</span>
+<button type="button" id="match" data-cn="正好到账">Exact</button><button type="button" id="short" data-cn="少收 0.01">Short by 0.01</button><button type="button" id="duplicate" data-cn="重复报账">Duplicate</button></div>
+<button id="submit" class="primary" type="submit" data-cn="核对收款">Check payment</button>
+</fieldset>
+</form>
+<p class="note" id="notice"></p>
+</section>
+<section id="result" class="card" aria-live="polite">
+<div class="cap"><h2 data-cn="核对结果">Payment evidence</h2><span class="line"></span></div>
+<div id="status"></div>
+<div id="proof" hidden>
+<div class="figures"><div><small data-cn="净到账 · USDC">Net received · USDC</small><strong id="paid"></strong></div><div><small data-cn="差额 · USDC">Difference · USDC</small><strong id="diff"></strong></div></div>
+<dl>
+<div><dt data-cn="执行结果">Execution</dt><dd id="exec"></dd></div>
+<div><dt data-cn="确认状态">Finality</dt><dd id="finality"></dd></div>
+<div><dt data-cn="区块高度">Block number</dt><dd id="height"></dd></div>
+<div><dt data-cn="转账事件序号（从 0 开始）">Transfer index (zero-based)</dt><dd id="indices"></dd></div>
+<div><dt data-cn="交易详情">Transaction</dt><dd><a target="_blank" rel="noreferrer" id="explorer"></a></dd></div>
+</dl>
+<div class="actions"><button id="save" data-cn="在此浏览器标记已使用">Mark used here</button><button id="export" data-cn="导出记录 ↓">Export JSON ↓</button></div>
+</div>
+<p class="note" id="limit"></p>
+</section>
+</div>
+<footer><span data-cn="只读工具 · 仅接受以太坊 L1 已确认的原生 USDC 转账">Read only · Native USDC · L1 acceptance required</span>
+<a href="https://github.com/cloudtrain16/starknet-invoice-check" target="_blank" rel="noreferrer" data-cn="源码与核对规则 ↗">Source &amp; methodology ↗</a></footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

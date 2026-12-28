@@ -1,0 +1,42 @@
+# Starknet Invoice Check
+
+[Open the bilingual demo](https://cloudtrain16.github.io/starknet-invoice-check/) · [Inspect the example transfer](https://voyager.online/tx/0x327e96ceb7cbe433d466905aa819258db984ffc9a8c97a53e5ea152779988c1)
+
+A read-only browser tool and Node.js CLI for reconciling one Starknet mainnet native USDC payment against one invoice. No wallet, keys, signing, account creation or backend required. Switch to 中文 for Chinese.
+
+## Try the example
+
+The [saved public receipt](examples/mainnet.json) contains a transfer of **861.388369 USDC** in block **20165294**. The invoice is fictional. The parties are unrelated to this project. This transaction does not represent revenue, endorsement or customer adoption.
+
+1. In Example, choose Exact, Short by 0.01 or Duplicate. These scenarios reuse the same receipt with different local invoice assumptions.
+2. Switch to Live lookup and select Check payment. The public endpoint is queried again. You can replace all fields with your own public transaction and invoice details. Use the token transfer sender for the optional payer check.
+3. Export the evidence as JSON. After independently confirming the invoice and payer, you can mark a matched hash as used in this browser.
+
+## Run locally
+
+Node.js 22 or newer. No package installation. The first two commands work offline.
+
+    node --test check.test.mjs
+    node cli.mjs --example
+    node cli.mjs --tx 0x327e96ceb7cbe433d466905aa819258db984ffc9a8c97a53e5ea152779988c1 \
+      --to 0x355a41576c85e36cfdb0b4c2fad305b55c0d4c4523b21b9ac3f5a13b97d18a7 --amount 861.388369
+
+The optional --payer takes a sender address. The optional --used reads a local JSON array of previous transaction hashes. CLI exit codes are 0 for a match, 2 for any other reconciliation result and 1 for a failed check. The CLI never changes the input ledger.
+
+Serve this directory locally with Python 3 and open http://127.0.0.1:8765 in a browser.
+
+    python3 -m http.server 8765 --bind 127.0.0.1
+
+## Reconciliation rules
+
+- Require SN_MAIN, matching transaction hash, SUCCEEDED and ACCEPTED_ON_L1. Live mode also checks that the accepted block at the receipt height has the same hash and contains the transaction.
+- Read the indexed Transfer events emitted by [Circle's native USDC contract](https://developers.circle.com/stablecoins/usdc-contract-addresses) on Starknet. Bridged USDC, other tokens, transaction fees and unrelated events are excluded.
+- Decode each amount from two unsigned 128-bit limbs. Sum credits and subtract outflows as integers at six decimal places. Zero-value transfers are ignored. The difference is net received minus expected.
+- Use MATCH, SHORT, OVER or NO_CREDIT for unambiguous results. A different expected payer, multiple payers, mint, self-payment or outgoing amount triggers REVIEW. A hash in the provided usage history gives REUSED. Reverts give FAILED. Insufficient finality gives PENDING. Malformed data or an RPC failure cannot produce MATCH.
+- The exported transfer indices are zero-based positions in the receipt event array. See the [Starknet RPC schema](https://github.com/starkware-libs/starknet-specs/blob/v0.10.3/api/starknet_api_openrpc.json) and [Cairo ERC-20 interface](https://docs.openzeppelin.com/contracts-cairo/3.x/api/erc20).
+
+## Limits and privacy
+
+The live lookup trusts one public RPC provider, PublicNode. It sends the transaction hash and block height. The endpoint also sees ordinary network metadata. Your invoice amount, expected payer and recipient inputs are evaluated locally. Opening the explorer sends the hash to that site. Exported records contain payment details.
+
+A matching amount cannot establish the commercial purpose of a transfer, who controls an address, or ownership of an invoice. Browser marks are local to one origin and profile and can be cleared. They cannot prevent concurrent claims across devices. A multi-invoice transaction needs manual allocation. Check your shared ledger before recording payment. This tool never moves funds or posts ledger entries.
