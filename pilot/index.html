@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="See how payment teams can check a fee shortfall, reconcile the right address and identify competing claims on one Starknet USDC transfer. Synthetic examples only.">
+<title>Payment review examples · Starknet Invoice Check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="pilot.css">
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="word" href="../"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#222b32"/><path d="M9 10h14M9 16h6M9 22h3M17 21l3 3 6-8" stroke="#90eed1" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Invoice Check</a>
+<div class="navright"><a href="../" data-cn="核对收款">Check a receipt</a><button type="button" id="lang">中文</button></div>
+</div></header>
+<main class="wrap">
+<div class="lead">
+  <div class="eyebrow" data-cn="STARKNET　/　原生 USDC　/　虚构样例">STARKNET　/　NATIVE USDC　/　SYNTHETIC EXAMPLES</div>
+  <h1 data-cn="这笔收款该怎么处理？">Does the payment add up?</h1>
+  <p data-cn="选择一种情况，对照两种结果。这里使用虚构的订单和收据，不调用钱包或主网。">Compare two outcomes using fictional orders. No wallet or blockchain calls.</p>
+</div>
+<p role="alert" id="load-error" hidden data-cn="样例暂时无法载入，未生成核对结果。">The sample could not be loaded. No result is available.</p>
+<noscript>These interactive examples require JavaScript. You can also review the source on GitHub.</noscript>
+<section id="sample-report" hidden>
+  <nav class="tabs" aria-label="Examples">
+    <a href="#fees" data-cn="手续费">Fees</a>
+    <a href="#short" data-cn="少付一分">Short payment</a>
+    <a href="#address" data-cn="同额不同地址">Deposit address</a>
+    <a href="#claim" data-cn="重复认领">Competing claims</a>
+  </nav>
+  <div class="layout">
+    <article class="card sheet">
+      <div class="cap"><h2 id="heading"></h2><span id="case-number" class="tag"></span></div>
+      <div class="choices" role="group" aria-label="Compare outcomes">
+        <button id="case-0"></button><button id="case-1"></button>
+      </div>
+      <div aria-live="polite">
+        <div id="outcome"><strong id="verdict"></strong><p id="detail"></p></div>
+        <dl id="facts"></dl>
+      </div>
+      <div class="report-tools">
+        <button id="download" data-cn="下载样例 JSON ↓">Download sample JSON ↓</button>
+        <button id="print" data-cn="打印或存为 PDF">Print or save PDF</button>
+        <span class="tag" data-cn="虚构数据">Synthetic</span>
+      </div>
+    </article>
+    <aside class="card proposal">
+      <div class="eyebrow" data-cn="付费试点　/　单一流程">PAID PILOT　/　ONE WORKFLOW</div>
+      <h2 data-cn="按你的业务规则核对">Try it with your own rules</h2>
+      <p data-cn="选一个收款流程。试点交付可复现的样例、预期结果，以及供运营人员复核的报告。">Choose one payment workflow. A pilot includes a test you can rerun, expected results and a report for your operations team.</p>
+      <div class="brief-box"><div class="cap"><b data-cn="询问示例">Sample request</b><button id="copy" data-cn="复制">Copy</button></div><p id="brief"></p><span role="status" id="copied"></span></div>
+      <a id="contact" href="https://github.com/cloudtrain16/starknet-invoice-check/issues/new?template=integration.yml" target="_blank" rel="noreferrer" data-cn="咨询付费试点 ↗">Discuss a paid pilot ↗</a>
+      <p class="note" data-cn="可直接回复邀请邮件。GitHub 留言公开，请仅使用虚构示例。报价和工期另行商定。">You can also reply to your invitation email. GitHub issues are public. Use fictional examples only. Pricing and timing are agreed separately.</p>
+    </aside>
+  </div>
+</section>
+<footer><span data-cn="虚构样例 · 不入账、放款或开通权限">Synthetic examples · No credit, payout or access is granted</span>
+<a href="https://github.com/cloudtrain16/starknet-invoice-check/blob/main/examples/pilot.mjs" target="_blank" rel="noreferrer" data-cn="查看样例生成程序 ↗">Reproduce the examples ↗</a></footer>
+</main>
+<script type="module" src="pilot.mjs"></script>
+</body>
+</html>

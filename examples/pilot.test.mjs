@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { check, TOKEN } from '../check.mjs';
+const reportFile = new URL('../pilot/cases.json', import.meta.url);
+function reports() {
+  assert.ok(existsSync(reportFile), 'publish a reproducible synthetic case file');
+  return JSON.parse(readFileSync(reportFile, 'utf8'));
+}
+test('published examples are reproducible locally and contain no actual invoice or public sample hash', () => {
+  const cases = reports();
+  const out = execFileSync(
+    process.execPath,
+    [fileURLToPath(new URL('./pilot.mjs', import.meta.url))],
+    { encoding: 'utf8' },
+  );
+  assert.deepEqual(JSON.parse(out), cases);
+  const real = JSON.parse(readFileSync(new URL('./mainnet.json', import.meta.url)));
+  assert.ok(!out.includes(real.transaction_hash));
+  assert.deepEqual(Object.keys(cases), ['fees', 'address', 'claim', 'short']);
+  for (const [id, pair] of Object.entries(cases)) {
+    assert.equal(pair.length, 2);
+    for (const trial of pair) {
+      assert.equal(trial.scenario, id);
+      assert.equal(trial.synthetic, true);
+      assert.equal(trial.result.token, TOKEN);
+      assert.deepEqual(check(trial.input), trial.result);
+    }
+  }
+});
+test('using principal alone leaves the fee outstanding, and one cent below is always short', () => {
+  const { fees, short } = reports();
+  assert.deepEqual(
+    fees.map((c) => [c.result.due, c.result.received, c.result.status, c.result.difference]),
+    [
+      ['100.600000', '100.000000', 'SHORT', '-0.600000'],
+      ['100.600000', '100.600000', 'MATCH', '0.000000'],
+    ],
+  );
+  assert.equal(fees[0].order.principal, '100.000000');
+  assert.equal(fees[0].order.fee, '0.600000');
+  assert.deepEqual(
+    short.map((c) => c.result.difference),
+    ['-0.010000', '0.000000'],
+  );
+  assert.deepEqual(
+    short.map((c) => c.result.status),
+    ['SHORT', 'MATCH'],
+  );
+});
+test('two equal transfers to different deposit addresses only match their own orders', () => {
+  const [b, a] = reports().address;
+  assert.notEqual(a.result.tx, b.result.tx);
+  assert.equal(b.result.recipient, a.result.recipient);
+  assert.equal(a.result.status, 'MATCH');
+  assert.equal(b.result.status, 'NO_CREDIT');
+  assert.equal(b.result.received, '0.000000');
+  assert.notEqual(b.order.transferTo, b.result.recipient);
+  const own = check({ ...b.input, recipient: b.order.transferTo });
+  assert.equal(own.status, 'MATCH');
+  assert.equal(own.received, a.result.received);
+  assert.equal(check({ ...a.input, recipient: b.order.transferTo }).status, 'NO_CREDIT');
+});
+test('a same-account retry and a cross-account claim stay distinct after a real reopen', () => {
+  const [dispute, retry] = reports().claim;
+  assert.equal(retry.result.status, 'MATCH');
+  assert.equal(dispute.result.status, 'MATCH');
+  assert.equal(retry.result.tx, dispute.result.tx);
+  assert.deepEqual(retry.review, {
+    attempts: ['A', 'A'],
+    rows: 1,
+    afterReopen: { A: 'PENDING_REVIEW' },
+  });
+  assert.deepEqual(dispute.review, {
+    attempts: ['A', 'B'],
+    rows: 1,
+    afterReopen: { A: 'CONFLICT', B: 'CONFLICT' },
+  });
+});

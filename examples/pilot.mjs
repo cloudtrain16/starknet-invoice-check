@@ -1,0 +1,90 @@
+// Run with Node 22.22.0. All blocks, accounts and transfers here are fictional.
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { NETWORK, TOKEN, check } from '../check.mjs';
+import { prepareReviews, submitReview } from './billing-review.mjs';
+
+const payer = '0xa1',
+  recipient = '0xb2';
+const transfer = '0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9';
+function usd(units) {
+  return (units / 1000000n).toString() + '.' + String(units % 1000000n).padStart(6, '0');
+}
+function example(scenario, hash, principal, paid, { fee = 0n, transferTo = recipient } = {}) {
+  const receipt = {
+    transaction_hash: hash,
+    block_number: 42,
+    block_hash: '0xff',
+    execution_status: 'SUCCEEDED',
+    finality_status: 'ACCEPTED_ON_L1',
+    events: [
+      {
+        from_address: TOKEN,
+        keys: [transfer, payer, transferTo],
+        data: ['0x' + paid.toString(16), '0x0'],
+      },
+    ],
+  };
+  const input = { chain: NETWORK, hash, receipt, payer, recipient, amount: usd(principal + fee) };
+  return {
+    scenario,
+    synthetic: true,
+    order: { principal: usd(principal), fee: usd(fee), transferTo, sent: usd(paid) },
+    input,
+    result: check(input),
+  };
+}
+function replay(attempts) {
+  const sample = example('claim', '0xabc', 49000000n, 49000000n);
+  const folder = mkdtempSync(join(tmpdir(), 'example-only-'));
+  const file = join(folder, 'review.db');
+  function usingDatabase(fn) {
+    const db = new DatabaseSync(file);
+    try {
+      prepareReviews(db);
+      const submit = (tenant) =>
+        submitReview(
+          db,
+          { tenant, invoice: 'team-01', payer, recipient, amount: '49' },
+          sample.input,
+        ).status;
+      return fn(submit, db);
+    } finally {
+      db.close();
+    }
+  }
+  try {
+    usingDatabase((submit) => attempts.forEach(submit));
+    sample.review = usingDatabase((submit, db) => {
+      const afterReopen = Object.fromEntries(
+        [...new Set(attempts)].map((tenant) => [tenant, submit(tenant)]),
+      );
+      return {
+        attempts,
+        rows: db.prepare('SELECT count(*) AS n FROM payment_reviews').get().n,
+        afterReopen,
+      };
+    });
+    return sample;
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+const trials = {
+  fees: [
+    example('fees', '0xd1', 100000000n, 100000000n, { fee: 600000n }),
+    example('fees', '0xd2', 100000000n, 100600000n, { fee: 600000n }),
+  ],
+  address: [
+    example('address', '0xe1', 75000000n, 75000000n, { transferTo: '0xb3' }),
+    example('address', '0xe2', 75000000n, 75000000n),
+  ],
+  claim: [replay(['A', 'B']), replay(['A', 'A'])],
+  short: [
+    example('short', '0xf1', 80000000n, 79990000n),
+    example('short', '0xf2', 80000000n, 80000000n),
+  ],
+};
+console.log(JSON.stringify(trials, null, 2));

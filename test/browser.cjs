@@ -10,9 +10,11 @@ const key = 'invoice-check:mainnet:v1:' + tx.transaction_hash;
 const rpc = 'https://starknet-rpc.publicnode.com/';
 let server, browser, root;
 before(async () => {
-  const files = ['index.html','app.mjs','check.mjs','style.css','examples/mainnet.json'];
+  const files = ['index.html','app.mjs','check.mjs','style.css','examples/mainnet.json',
+    'pilot/index.html','pilot/pilot.css','pilot/pilot.mjs','pilot/cases.json'];
   server = http.createServer(async (req,res) => {
-    const file = (req.url === '/' ? 'index.html' : req.url.slice(1)).split('?')[0];
+    const item = req.url.slice(1).split('?')[0];
+    const file = item === '' || item.endsWith('/') ? item+'index.html' : item;
     if (!files.includes(file)) return res.writeHead(404).end();
     const type = {'.css':'text/css','.mjs':'text/javascript','.json':'application/json','.html':'text/html'}[path.extname(file)];
     try {
@@ -143,7 +145,7 @@ test('a bilingual public inquiry never carries transaction or invoice data',asyn
   await p.setViewportSize({width:360,height:800});
   await p.fill('#amount','999.224499');
   await p.click('#lang');
-  const link=p.locator('#integration a');
+  const link=p.locator('#integration a[target=_blank]');
   assert.equal(await link.count(),1);
   assert.match(await link.innerText(),/接入/);
   assert.match(await p.locator('#integration').innerText(),/公开/);
@@ -152,4 +154,84 @@ test('a bilingual public inquiry never carries transaction or invoice data',asyn
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
   await p.click('#lang');
   assert.match(await link.innerText(),/integration/);
+});
+
+test('team examples open without carrying the current invoice or calling a payment API',async t=>{
+  const ctx=await setup(t);
+  const p=await tab(ctx,false);
+  await p.fill('#amount','999.224499');
+  const link=p.locator('#open-samples');
+  assert.equal(await link.count(),1);
+  assert.equal(await link.getAttribute('href'),'./pilot/');
+  const origin=new URL(root).origin;
+  const unexpected=[];
+  p.on('request',req=>{
+    if(new URL(req.url()).origin!==origin||req.method()!=='GET'||req.url().includes('999.224499'))unexpected.push(req.url());
+  });
+  await link.click();
+  await p.locator('#sample-report').waitFor();
+  assert.equal(p.url(),origin+'/pilot/');
+  assert.match(await p.locator('#verdict').innerText(),/0.60/);
+  assert.equal(await p.locator('#contact').getAttribute('href'),'https://github.com/cloudtrain16/starknet-invoice-check/issues/new?template=integration.yml');
+  assert.equal(await p.locator('#contact').getAttribute('rel'),'noreferrer');
+  assert.equal(await p.locator('#contact').getAttribute('target'),'_blank');
+  assert.deepEqual(unexpected,[]);
+});
+
+test('each paid pilot scenario and comparison downloads only its own synthetic record',async t=>{
+  const ctx=await setup(t);
+  const p=await ctx.newPage();
+  const data=JSON.parse(await fs.readFile(path.join(__dirname,'../pilot/cases.json'),'utf8'));
+  const keys=['fees','short','address','claim'];
+  const labels=[['0.60','matches'],['0.01','matches'],['B','matches'],['conflict','One review']];
+  const errors=[];
+  p.on('pageerror',err=>errors.push(err.message));
+  await p.goto(new URL('pilot/#claim',root).href);
+  await p.locator('#sample-report').waitFor();
+  assert.equal(await p.locator('[aria-current=page]').getAttribute('href'),'#claim');
+  for(const [i,k] of keys.entries()){
+    await p.locator('a[href="#'+k+'"]').click();
+    await p.waitForFunction(key=>document.querySelector('#sample-report').dataset.scenario===key,k);
+    for(const mode of [0,1]){
+      await p.click('#case-'+mode);
+      assert.ok((await p.locator('#verdict').innerText()).includes(labels[i][mode]));
+      const [file]=await Promise.all([p.waitForEvent('download'),p.click('#download')]);
+      assert.match(file.suggestedFilename(),/^synthetic-.*\.json$/);
+      assert.deepEqual(JSON.parse(await fs.readFile(await file.path(),'utf8')),data[k][mode]);
+      assert.ok((await p.locator('#brief').innerText()).length>40);
+      assert.equal(await p.locator('a#contact').count(),1);
+    }
+  }
+  assert.deepEqual(errors,[]);
+});
+
+test('pilot on narrow Chinese screens handles unknown links and keeps a safe printable page',async t=>{
+  const ctx=await setup(t);
+  const p=await ctx.newPage();
+  await p.setViewportSize({width:350,height:760});
+  await p.goto(new URL('pilot/#constructor',root).href);
+  await p.locator('#sample-report').waitFor();
+  assert.equal(await p.locator('#sample-report').getAttribute('data-scenario'),'fees');
+  await p.click('#lang');
+  for(const k of ['fees','address','short','claim']){
+    await p.locator('a[href="#'+k+'"]').click();
+    await p.waitForFunction(key=>document.querySelector('#sample-report').dataset.scenario===key,k);
+    assert.match(await p.locator('#brief').innerText(),/试点/);
+    assert.match(await p.locator('#contact').innerText(),/咨询/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  await p.emulateMedia({media:'print'});
+  assert.equal(await p.locator('#sample-report').isVisible(),true);
+  assert.equal(await p.locator('#download').isVisible(),false);
+  assert.match(await p.locator('body').innerText(),/虚构/);
+});
+
+test('missing case data never presents a verdict or a downloadable result',async t=>{
+  const ctx=await setup(t);
+  await ctx.route('**/pilot/cases.json',route=>route.fulfill({status:503,body:'Unavailable'}));
+  const p=await ctx.newPage();
+  await p.goto(new URL('pilot/',root).href);
+  await p.locator('#load-error').waitFor();
+  assert.equal(await p.locator('#sample-report').isVisible(),false);
+  assert.equal(await p.locator('#download').isVisible(),false);
 });

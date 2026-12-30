@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22.22.0'
           package-manager-cache: false
-      - run: node --test check.test.mjs examples/billing.test.mjs
+      - run: node --test check.test.mjs examples/billing.test.mjs examples/pilot.test.mjs
       - run: node cli.mjs --example
       - run: npm ci --prefix test --no-audit --no-fund --ignore-scripts
       - name: Check competing tabs and offline RPC fixtures

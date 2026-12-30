@@ -1,0 +1,499 @@
+{
+  "fees": [
+    {
+      "scenario": "fees",
+      "synthetic": true,
+      "order": {
+        "principal": "100.000000",
+        "fee": "0.600000",
+        "transferTo": "0xb2",
+        "sent": "100.000000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xd1",
+        "receipt": {
+          "transaction_hash": "0xd1",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x5f5e100",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "100.600000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xd1",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "100.600000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "SHORT",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "100.000000",
+        "difference": "-0.600000"
+      }
+    },
+    {
+      "scenario": "fees",
+      "synthetic": true,
+      "order": {
+        "principal": "100.000000",
+        "fee": "0.600000",
+        "transferTo": "0xb2",
+        "sent": "100.600000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xd2",
+        "receipt": {
+          "transaction_hash": "0xd2",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x5ff08c0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "100.600000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xd2",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "100.600000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "MATCH",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "100.600000",
+        "difference": "0.000000"
+      }
+    }
+  ],
+  "address": [
+    {
+      "scenario": "address",
+      "synthetic": true,
+      "order": {
+        "principal": "75.000000",
+        "fee": "0.000000",
+        "transferTo": "0xb3",
+        "sent": "75.000000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xe1",
+        "receipt": {
+          "transaction_hash": "0xe1",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb3"
+              ],
+              "data": [
+                "0x47868c0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "75.000000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xe1",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "75.000000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "NO_CREDIT",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [],
+        "senders": [],
+        "received": "0.000000",
+        "difference": "-75.000000"
+      }
+    },
+    {
+      "scenario": "address",
+      "synthetic": true,
+      "order": {
+        "principal": "75.000000",
+        "fee": "0.000000",
+        "transferTo": "0xb2",
+        "sent": "75.000000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xe2",
+        "receipt": {
+          "transaction_hash": "0xe2",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x47868c0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "75.000000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xe2",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "75.000000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "MATCH",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "75.000000",
+        "difference": "0.000000"
+      }
+    }
+  ],
+  "claim": [
+    {
+      "scenario": "claim",
+      "synthetic": true,
+      "order": {
+        "principal": "49.000000",
+        "fee": "0.000000",
+        "transferTo": "0xb2",
+        "sent": "49.000000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xabc",
+        "receipt": {
+          "transaction_hash": "0xabc",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x2ebae40",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "49.000000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xabc",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "49.000000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "MATCH",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "49.000000",
+        "difference": "0.000000"
+      },
+      "review": {
+        "attempts": [
+          "A",
+          "B"
+        ],
+        "rows": 1,
+        "afterReopen": {
+          "A": "CONFLICT",
+          "B": "CONFLICT"
+        }
+      }
+    },
+    {
+      "scenario": "claim",
+      "synthetic": true,
+      "order": {
+        "principal": "49.000000",
+        "fee": "0.000000",
+        "transferTo": "0xb2",
+        "sent": "49.000000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xabc",
+        "receipt": {
+          "transaction_hash": "0xabc",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x2ebae40",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "49.000000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xabc",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "49.000000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "MATCH",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "49.000000",
+        "difference": "0.000000"
+      },
+      "review": {
+        "attempts": [
+          "A",
+          "A"
+        ],
+        "rows": 1,
+        "afterReopen": {
+          "A": "PENDING_REVIEW"
+        }
+      }
+    }
+  ],
+  "short": [
+    {
+      "scenario": "short",
+      "synthetic": true,
+      "order": {
+        "principal": "80.000000",
+        "fee": "0.000000",
+        "transferTo": "0xb2",
+        "sent": "79.990000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xf1",
+        "receipt": {
+          "transaction_hash": "0xf1",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x4c48cf0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "80.000000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xf1",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "80.000000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "SHORT",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "79.990000",
+        "difference": "-0.010000"
+      }
+    },
+    {
+      "scenario": "short",
+      "synthetic": true,
+      "order": {
+        "principal": "80.000000",
+        "fee": "0.000000",
+        "transferTo": "0xb2",
+        "sent": "80.000000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0xf2",
+        "receipt": {
+          "transaction_hash": "0xf2",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x4c4b400",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "payer": "0xa1",
+        "recipient": "0xb2",
+        "amount": "80.000000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0xf2",
+        "recipient": "0xb2",
+        "expectedPayer": "0xa1",
+        "due": "80.000000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "MATCH",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "80.000000",
+        "difference": "0.000000"
+      }
+    }
+  ]
+}

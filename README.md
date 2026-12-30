@@ -14,6 +14,17 @@ The [saved public receipt](examples/mainnet.json) contains a transfer of **861.3
 
 ## Pilots and integration
 
+[Try four review scenarios](https://cloudtrain16.github.io/starknet-invoice-check/pilot/) in English or Chinese. A paid pilot can cover one agreed workflow with a repeatable test, expected results and a report for a payment operations team. Scope, pricing and delivery dates are agreed separately.
+
+| Compare two outcomes | What to check |
+| --- | --- |
+| [Fee-inclusive deposit](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#fees) | Compare a principal-only payment against one that includes the fee. |
+| [Short first payment](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#short) | Check the difference before a top-up or refund is considered. |
+| [Two deposit addresses](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#address) | Match equal transfers to their actual destinations. |
+| [Two accounts](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#claim) | Distinguish an identical retry from two accounts claiming one transfer after a restart. |
+
+These sample reports use entirely fictional receipts. They do not prove any live transaction or indicate a customer relationship. The examples page reads only its static assets. Run `node examples/pilot.mjs` to recreate the reports from the payment checker and the offline SQLite example. Run `node --test examples/pilot.test.mjs` to compare them with the published JSON. Use Node 22.22.0 for the SQLite examples.
+
 [Discuss a pilot or paid integration](https://github.com/cloudtrain16/starknet-invoice-check/issues/new?template=integration.yml) with a fictional example of your workflow. GitHub issues are public. Keep all private information, wallet addresses, invoices and transaction hashes out of your post.
 
 ## Run locally
