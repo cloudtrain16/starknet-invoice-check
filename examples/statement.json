@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "recipient": "0x22",
+  "gross": "1.000000",
+  "toReview": "0.750000",
+  "candidate": "0.250000",
+  "payments": [
+    {
+      "tx": "0xa0",
+      "reference": "R-7",
+      "record": "sold_here",
+      "received": "0.250000",
+      "status": "MATCH",
+      "decision": "SHARED_REFERENCE"
+    },
+    {
+      "tx": "0xa1",
+      "reference": "R-7",
+      "record": "sold_here",
+      "received": "0.250000",
+      "status": "MATCH",
+      "decision": "SHARED_REFERENCE"
+    },
+    {
+      "tx": "0xa2",
+      "reference": "",
+      "record": "not_known_here",
+      "received": "0.250000",
+      "status": "MATCH",
+      "decision": "UNASSIGNED"
+    },
+    {
+      "tx": "0xa3",
+      "reference": "R-8",
+      "record": "sold_here",
+      "received": "0.250000",
+      "status": "MATCH",
+      "decision": "CANDIDATE"
+    }
+  ]
+}
