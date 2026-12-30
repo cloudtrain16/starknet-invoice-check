@@ -14,6 +14,8 @@ The [saved public receipt](examples/mainnet.json) contains a transfer of **861.3
 
 ## Pilots and integration
 
+[19-second walkthrough](https://cloudtrain16.github.io/starknet-invoice-check/demo/en.mp4) · [中文演示](https://cloudtrain16.github.io/starknet-invoice-check/demo/zh.mp4). Both clips use fictional payments.
+
 [Try five review scenarios](https://cloudtrain16.github.io/starknet-invoice-check/pilot/) in English or Chinese. A paid pilot can cover one agreed workflow with a repeatable test, expected results and a report for a payment operations team. Scope, pricing and delivery dates are agreed separately.
 
 | Compare two outcomes | What to check |
