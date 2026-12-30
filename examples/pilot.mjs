@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { NETWORK, TOKEN, check } from '../check.mjs';
+import { review } from './statement.mjs';
 import { prepareReviews, submitReview } from './billing-review.mjs';
 
 const payer = '0xa1',
@@ -49,6 +50,38 @@ function rounding(hash, received) {
     result: check(input),
     comparison: check({ ...input, amount: '25.014000' }),
     attributedTo: null,
+  };
+}
+// One fictional sale and two observations of known transfers. Reusing the
+// first receipt models a retry. The alternate receipt has a different hash.
+function closingPair(repeat) {
+  const amount = 25012000n;
+  const first = example('close', '0x71', amount, amount);
+  const next = repeat ? first : example('close', '0x72', amount, amount);
+  const secondInput = { ...next.input, used: [first.result.tx] };
+  const secondResult = check(secondInput);
+  if (first.result.status !== 'MATCH' || !['REUSED', 'MATCH'].includes(secondResult.status))
+    throw Error('Expected two observations of exact payments');
+  const unique = secondResult.status === 'REUSED' ? [first] : [first, next];
+  const statement = review(
+    unique.map(({ input }) => ({
+      ...input,
+      reference: 'R-7',
+      record: 'sold_here',
+      gross: String(amount),
+    })),
+  );
+  return {
+    ...first,
+    secondInput,
+    secondResult,
+    close: {
+      orderCount: 1,
+      receipts: statement.payments.map((entry) => entry.tx),
+      gross: statement.gross,
+      excess: usd(BigInt(statement.payments.length - 1) * amount),
+      credited: false,
+    },
   };
 }
 function replay(attempts) {
@@ -102,5 +135,6 @@ const trials = {
     example('short', '0xf2', 80000000n, 80000000n),
   ],
   rounding: [rounding('0x618', 25010000n), rounding('0x619', 25014000n)],
+  close: [closingPair(true), closingPair(false)],
 };
 console.log(JSON.stringify(trials, null, 2));

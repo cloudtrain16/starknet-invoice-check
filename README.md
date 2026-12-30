@@ -16,7 +16,7 @@ The [saved public receipt](examples/mainnet.json) contains a transfer of **861.3
 
 [19-second walkthrough](https://cloudtrain16.github.io/starknet-invoice-check/demo/en.mp4) · [中文演示](https://cloudtrain16.github.io/starknet-invoice-check/demo/zh.mp4). Both clips use fictional payments.
 
-[Try five review scenarios](https://cloudtrain16.github.io/starknet-invoice-check/pilot/) in English or Chinese. A paid pilot can cover one agreed workflow with a repeatable test, expected results and a report for a payment operations team. Scope, pricing and delivery dates are agreed separately.
+[Try six review scenarios](https://cloudtrain16.github.io/starknet-invoice-check/pilot/) in English or Chinese. A paid pilot can cover one agreed workflow with a repeatable test, expected results and a report for a payment operations team. Scope, pricing and delivery dates are agreed separately.
 
 | Compare two outcomes | What to check |
 | --- | --- |
@@ -25,6 +25,7 @@ The [saved public receipt](examples/mainnet.json) contains a transfer of **861.3
 | [Two deposit addresses](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#address) | Match equal transfers to their actual destinations. |
 | [Two accounts](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#claim) | Distinguish an identical retry from two accounts claiming one transfer after a restart. |
 | [Rounded payment](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#rounding) | Compare a single receipt to two order amounts. Keep the receipt unassigned even if the amount matches one order. |
+| [Daily close](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#close) | One order for 25.012 USDC. Count a repeated notification once. Two distinct full transfers total 50.024 USDC and require review. |
 
 [Four payments, one order candidate](examples/statement.md) shows how a balanced statement can contain two transfers with the same buyer reference and one with no corresponding local sale.
 

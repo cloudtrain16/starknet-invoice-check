@@ -19,7 +19,7 @@ test('published examples are reproducible locally and contain no actual invoice 
   assert.deepEqual(JSON.parse(out), cases);
   const real = JSON.parse(readFileSync(new URL('./mainnet.json', import.meta.url)));
   assert.ok(!out.includes(real.transaction_hash));
-  assert.deepEqual(Object.keys(cases), ['fees', 'address', 'claim', 'short', 'rounding']);
+  assert.deepEqual(Object.keys(cases), ['fees', 'address', 'claim', 'short', 'rounding', 'close']);
   for (const [id, pair] of Object.entries(cases)) {
     assert.equal(pair.length, 2);
     for (const trial of pair) {
@@ -82,6 +82,30 @@ test('two equal transfers to different deposit addresses only match their own or
   assert.equal(own.status, 'MATCH');
   assert.equal(own.received, a.result.received);
   assert.equal(check({ ...a.input, recipient: b.order.transferTo }).status, 'NO_CREDIT');
+});
+test('one order, two observations: only distinct receipts increase the closing total', () => {
+  const [repeat, twice] = reports().close;
+  for (const sample of [repeat, twice]) {
+    assert.equal(sample.result.due, '25.012000');
+    assert.equal(sample.result.status, 'MATCH');
+    assert.deepEqual(sample.secondResult, check(sample.secondInput));
+    assert.deepEqual(sample.secondInput.used, [sample.result.tx]);
+    assert.equal(sample.secondInput.recipient, sample.input.recipient);
+    assert.equal(sample.secondInput.amount, sample.input.amount);
+    assert.equal(sample.secondInput.payer, sample.input.payer);
+    assert.equal(sample.close.orderCount, 1);
+    assert.equal(sample.close.credited, false);
+    assert.equal(sample.close.receipts.length, new Set([sample.result.tx, sample.secondResult.tx]).size);
+  }
+  assert.equal(repeat.secondResult.tx, repeat.result.tx);
+  assert.equal(repeat.secondResult.status, 'REUSED');
+  assert.equal(repeat.close.gross, '25.012000');
+  assert.equal(repeat.close.excess, '0.000000');
+  assert.notEqual(twice.secondResult.tx, twice.result.tx);
+  assert.equal(twice.secondResult.status, 'MATCH');
+  assert.equal(twice.close.gross, '50.024000');
+  assert.equal(twice.close.excess, '25.012000');
+  assert.deepEqual(twice.close.receipts, [twice.result.tx, twice.secondResult.tx]);
 });
 test('a same-account retry and a cross-account claim stay distinct after a real reopen', () => {
   const [dispute, retry] = reports().claim;

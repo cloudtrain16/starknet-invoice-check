@@ -181,12 +181,29 @@ test('team examples open without carrying the current invoice or calling a payme
   assert.deepEqual(unexpected,[]);
 });
 
+test('a double click on sample export requests one file and the next export is enabled again',async t=>{
+  const ctx=await setup(t);
+  const p=await ctx.newPage();
+  await p.goto(new URL('pilot/#close',root).href);
+  await p.locator('#sample-report').waitFor();
+  const burst=await p.evaluate(()=>{
+    const b=document.querySelector('#download');
+    let requests=0;
+    const click=HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click=function(){if(this.download)requests++;};
+    try { b.click(); b.click(); } finally { HTMLAnchorElement.prototype.click=click; }
+    return {requests,disabled:b.disabled};
+  });
+  assert.deepEqual(burst,{requests:1,disabled:true});
+  await p.locator('#download:enabled').waitFor();
+});
+
 test('each paid pilot scenario and comparison downloads only its own synthetic record',async t=>{
   const ctx=await setup(t);
   const p=await ctx.newPage();
   const data=JSON.parse(await fs.readFile(path.join(__dirname,'../pilot/cases.json'),'utf8'));
-  const keys=['fees','short','address','claim','rounding'];
-  const labels=[['0.60','matches'],['0.01','matches'],['B','matches'],['conflict','One review'],['Neither','Order B']];
+  const keys=['fees','short','address','claim','rounding','close'];
+  const labels=[['0.60','matches'],['0.01','matches'],['B','matches'],['conflict','One review'],['Neither','Order B'],['One transfer','Two transfers']];
   const errors=[];
   p.on('pageerror',err=>errors.push(err.message));
   await p.goto(new URL('pilot/#claim',root).href);
@@ -223,6 +240,26 @@ test('rounding link opens both exact differences and a one-receipt comparison',a
   assert.match(await p.locator('#verdict').innerText(),/不足/);
 });
 
+test('closing example separates replay from two payments in both languages',async t=>{
+  const ctx=await setup(t);
+  const p=await ctx.newPage();
+  await p.goto(new URL('pilot/#close',root).href);
+  await p.locator('#sample-report').waitFor();
+  assert.equal(await p.locator('#sample-report').getAttribute('data-scenario'),'close');
+  assert.match(await p.innerText('#facts'),/25\.012 USDC/);
+  assert.doesNotMatch(await p.innerText('#facts'),/50\.024/);
+  await p.click('#case-1');
+  // The text changes immediately. Its contrasting background must change with it.
+  assert.equal(await p.locator('#case-1').evaluate(b=>getComputedStyle(b).transitionDuration),'0s');
+  assert.match(await p.innerText('#facts'),/50\.024 USDC/);
+  assert.match(await p.innerText('#detail'),/refund/);
+  await p.click('#lang');
+  assert.match(await p.innerText('#detail'),/退款/);
+  await p.click('#case-0');
+  assert.doesNotMatch(await p.innerText('#facts'),/50\.024/);
+  assert.match(await p.innerText('#verdict'),/一笔/);
+});
+
 test('pilot on narrow Chinese screens handles unknown links and keeps a safe printable page',async t=>{
   const ctx=await setup(t);
   const p=await ctx.newPage();
@@ -231,7 +268,7 @@ test('pilot on narrow Chinese screens handles unknown links and keeps a safe pri
   await p.locator('#sample-report').waitFor();
   assert.equal(await p.locator('#sample-report').getAttribute('data-scenario'),'fees');
   await p.click('#lang');
-  for(const k of ['fees','address','short','claim','rounding']){
+  for(const k of ['fees','address','short','claim','rounding','close']){
     await p.locator('a[href="#'+k+'"]').click();
     await p.waitForFunction(key=>document.querySelector('#sample-report').dataset.scenario===key,k);
     assert.match(await p.locator('#brief').innerText(),/试点/);

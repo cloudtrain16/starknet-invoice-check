@@ -10,16 +10,48 @@ for (const n of texts) n.dataset.en = n.textContent;
 const names = tabs.map((a) => a.hash.slice(1));
 const num = (x) => x.replace(/(\.\d{2})0{4}$/, '$1');
 const usd = (x) => num(x) + ' USDC';
+const mills = (value) => value.replace(/(\.\d{3})000$/, '$1') + ' USDC';
 const deposit = (addr) => (addr === '0xb2' ? 'A' : 'B');
 
 function details(trial) {
   const { result: r, order: o, review, scenario: key } = trial;
   const gap = r.difference.replace(/^-/, '');
   const line = (en, cn, value) => [pick(en, cn), value];
+  if (key === 'close') {
+    const { close, secondResult } = trial;
+    const repeated = secondResult.status === 'REUSED';
+    return {
+      heading: pick('One order, one transfer or two?', '一张订单，收到一笔还是两笔？'),
+      toggles: [pick('Same hash twice', '同一哈希出现两次'), pick('Two distinct hashes', '两个不同哈希')],
+      tone: repeated ? 'neutral' : 'warn',
+      verdict: repeated
+        ? pick('One transfer observed twice', '一笔转账，记录了两次')
+        : pick('Two transfers for review', '两笔转账，待人工核对'),
+      detail: repeated
+        ? pick(
+            'Keep both observations. Count the transfer once and verify the order before posting.',
+            '两次记录都保留，同一笔转账只计一次。入账前核实原订单。',
+          )
+        : pick(
+            'Keep both receipts. Review the sale with the shop before assigning either payment or making any refund.',
+            '保留两张收据，先和商户核对原订单。这里不自动归单或退款。',
+          ),
+      fields: [
+        line('One order due', '单张订单应收', mills(r.due)),
+        line('Observed hashes', '两次记录的哈希', r.tx + ' / ' + secondResult.tx),
+        line('Unique transfers', '不同转账笔数', String(close.receipts.length)),
+        line('Total received', '日结合计实收', mills(close.gross)),
+        line('Above order amount', '超出应收', mills(close.excess)),
+      ],
+      brief: pick(
+        'Could you quote a paid daily reconciliation pilot with a reproducible report for repeated notifications and separate payments?',
+        '请为付费日结核对试点报价。我们需要一份可以复验的报告，区分重复通知和两笔独立付款。',
+      ),
+    };
+  }
   if (key === 'rounding') {
     const b = trial.comparison;
     const exact = b.status === 'MATCH';
-    const mills = (value) => value.replace(/(\.\d{3})000$/, '$1') + ' USDC';
     const delta = (row) => (row.status === 'OVER' ? '+' : '') + mills(row.difference);
     return {
       heading: pick('Which order fits this deposit?', '一笔收款，符合哪张订单？'),
@@ -219,6 +251,12 @@ el('copy').onclick = async () => {
   }
 };
 el('download').onclick = () => {
+  // Avoid duplicate requests on a double click. Repeated rapid downloads
+  // can also be dropped by browsers without reporting an error to the page.
+  const button = el('download');
+  if (button.disabled) return;
+  button.disabled = true;
+  setTimeout(() => { button.disabled = false; }, 250);
   const text = JSON.stringify(samples[selected][mode], null, 2) + '\n';
   const href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');
