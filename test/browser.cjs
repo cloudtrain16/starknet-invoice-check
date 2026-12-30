@@ -1,6 +1,9 @@
 // Run with Playwright Core and a local Chrome. All RPC responses use the public fixture.
 const { chromium } = require('playwright-core');
-const { test, before, after } = require('node:test');
+const { test: nodeTest, before, after } = require('node:test');
+// Node applies the CLI timeout to the whole test file too. Keep each
+// scenario bounded separately from the shared Chrome launch and teardown.
+const test = (title, scenario) => nodeTest(title, { timeout: 30000 }, scenario);
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const http = require('node:http');
@@ -234,4 +237,56 @@ test('missing case data never presents a verdict or a downloadable result',async
   await p.locator('#load-error').waitFor();
   assert.equal(await p.locator('#sample-report').isVisible(),false);
   assert.equal(await p.locator('#download').isVisible(),false);
+});
+
+// Simulate a renderer that has not received the latest localStorage value.
+// Its authoritative read and insert must still use the same transaction key.
+test('stale browser storage cannot produce a second creator or a fresh match',async t=>{
+  const ctx=await setup(t);
+  await ctx.addInitScript(k=>{
+    window.addEventListener('storage',e=>e.stopImmediatePropagation(),true);
+    const get=Storage.prototype.getItem, set=Storage.prototype.setItem;
+    window.keyWrites=0;
+    Storage.prototype.getItem=function(q){return q===k ? null : get.apply(this,arguments);};
+    Storage.prototype.setItem=function(q){if(q===k)window.keyWrites++; return set.apply(this,arguments);};
+  },key);
+  const a=await tab(ctx), b=await tab(ctx), c=await tab(ctx);
+  await Promise.all([submit(a),submit(b),submit(c)]);
+  await a.click('#save');
+  await result(a,'Marked used here');
+  // Invoke a second already-rendered action without a focus or storage event.
+  await b.evaluate(()=>document.querySelector('#save').click());
+  await b.waitForFunction(()=>!document.querySelector('#fields').disabled);
+  assert.equal(await b.evaluate(()=>window.keyWrites),0);
+  assert.equal((await exported(b)).localMark,'EXISTING');
+  assert.equal((await exported(c)).status,'REUSED');
+  await c.reload();
+  await result(c,'Amount matches');
+  await c.click('#live');
+  await submit(c);
+  await result(c,'Already used');
+  assert.equal((await exported(a)).localMark,'CREATED');
+});
+test('a failed legacy write aborts the new record, so a clean retry is possible',async t=>{
+  const ctx=await setup(t),a=await tab(ctx);
+  await submit(a);
+  await a.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('simulated quota');};});
+  await a.click('#save');
+  await result(a,'Unable to mark');
+  const b=await tab(ctx);
+  await submit(b);
+  await result(b,'Amount matches');
+  await b.click('#save');
+  await result(b,'Marked used here');
+});
+test('when the transaction store cannot be read, live checks fail closed',async t=>{
+  const ctx=await setup(t);
+  await ctx.addInitScript(()=>Object.defineProperty(window,'indexedDB',{value:undefined}));
+  const p=await tab(ctx);
+  await submit(p);
+  await result(p,'Unable to verify');
+  assert.equal(await p.isVisible('#save'),false);
+  assert.equal(await p.isVisible('#export'),false);
+  await p.click('#demo');
+  await result(p,'Amount matches');
 });

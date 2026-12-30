@@ -1,6 +1,6 @@
 {
   "name": "invoice-check-browser-tests",
   "private": true,
-  "scripts": {"test": "node --test --test-timeout=30000 browser.cjs"},
+  "scripts": {"test": "node --test --test-timeout=120000 browser.cjs"},
   "devDependencies": {"playwright-core": "1.57.0"}
 }

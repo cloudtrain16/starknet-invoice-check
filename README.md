@@ -54,9 +54,11 @@ Serve this directory locally with Python 3 and open http://127.0.0.1:8765 in a b
 
 ## Two tabs, one transfer
 
-In live mode, the app reads local usage after the RPC lookup and again before exporting an unmarked result. It uses an exclusive [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API) per normalized transaction hash to recheck the existing marker before writing. Other open tabs refresh their views on storage updates. An unavailable lock or failed browser write cannot produce a success notice.
+In live mode, the app checks browser storage after the RPC lookup and again before exporting an unmarked result. To mark a transfer, it takes an exclusive [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API) for its normalized transaction hash. An IndexedDB read/write transaction checks and inserts the marker under that key. The app waits for the transaction to commit before reporting a new mark. This keeps competing tabs from both claiming the same transfer even when one has a stale localStorage view.
 
-On a successful first mark the export changes to `status: REUSED` with `localMark: CREATED`. Another tab that learns about the mark can report `localMark: EXISTING`. Subsequent lookups of a marked transaction return `REUSED`. A match by itself never reserves anything. Reload older tabs before using this version. All participating tabs must share the same origin and browser storage. Clearing that storage removes the mark.
+The original localStorage marker remains in use for earlier records and cross-tab notifications. If writing that marker fails, the new database transaction is aborted. These two storage systems cannot commit atomically. If the browser stops after writing the marker but before the database confirms it, a later check can conservatively report a used transfer. Review the invoice independently before booking. Live checks need browser storage, while saved examples work without it.
+
+On a successful first mark the export changes to `status: REUSED` with `localMark: CREATED`. Another tab that learns about the mark can report `localMark: EXISTING`. Subsequent lookups of a marked transaction return `REUSED`. A match by itself never reserves anything. Reload older tabs before using this version. All participating tabs must share the same origin and browser storage. Clearing all site data removes these local marks.
 
 The browser regression tests use the saved mainnet receipt with a local server, simulated RPC reads and isolated Chrome profiles. The optional test dependency is separate from the app. With Chrome installed, run the following from the repository root. Set CHROME to your Chrome executable if using another path.
 

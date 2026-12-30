@@ -69,7 +69,7 @@ async function run() {
     const tx = hex($('tx').value.trim());
     const proof = demo ? {receipt:sample,chain:NETWORK,hash:tx} : await lookup(tx);
     // A different tab may have reserved the hash during the three network reads.
-    const used = demo ? duplicate : localStorage.getItem(prefix + tx) !== null;
+    const used = demo ? duplicate : (await usage(prefix + tx)) === 'EXISTING';
     latest = {...check({...proof, amount:$('amount').value, recipient:$('to').value.trim(),
       payer:$('payer').value.trim(), used:used ? [tx] : []}),
       source:demo ? 'Saved public receipt / fictional invoice' : RPC, checkedAt:new Date().toISOString()};
@@ -102,14 +102,81 @@ $('live').onclick = () => {
     reset();
   }
 };
-// Keep the v1 marker so pre-existing browser history continues to count.
-// The lock protects the read AND write. Storage events only refresh other views.
-function refreshUsage() {
+// localStorage can lag across Chrome renderers, even after a Web Lock passes
+// to the next tab. IndexedDB serializes the check and add across those tabs.
+// Keep the original marker for older sessions and storage notifications.
+function usage(key, reserve = false) {
+  return new Promise((resolve, reject) => {
+    if (localStorage.getItem(key) !== null) return resolve('EXISTING');
+    const open = indexedDB.open('invoice-check:usage', 1);
+    let expired = false, tx;
+    const timeout = setTimeout(() => {
+      expired = true;
+      try { tx?.abort(); } catch { /* transaction already finished */ }
+      reject(new Error('Storage timed out'));
+    }, 5000);
+    const failStorage = () => {
+      clearTimeout(timeout);
+      expired = true;
+      reject(new Error('Browser storage unavailable'));
+    };
+    open.onblocked = open.onerror = failStorage;
+    open.onupgradeneeded = () => {
+      if (expired) return open.transaction.abort();
+      open.result.createObjectStore('used');
+    };
+    open.onsuccess = () => {
+      const db = open.result;
+      if (expired) return db.close();
+      let result = 'UNUSED';
+      try {
+        tx = db.transaction('used', reserve ? 'readwrite' : 'readonly');
+        tx.onabort = failStorage;
+        tx.oncomplete = () => {
+          clearTimeout(timeout);
+          resolve(result);
+        };
+        const store = tx.objectStore('used');
+        const read = store.get(key);
+        read.onsuccess = () => {
+          try {
+            if (read.result !== undefined || localStorage.getItem(key) !== null) {
+              result = 'EXISTING';
+            } else if (reserve) {
+              const insert = store.add(true, key);
+              insert.onsuccess = () => {
+                try {
+                  localStorage.setItem(key, '1');
+                  result = 'CREATED';
+                } catch {
+                  tx.abort();
+                }
+              };
+            }
+          } catch {
+            tx.abort();
+          }
+        };
+      } catch {
+        failStorage();
+      } finally {
+        // close() waits for any transaction already started on this connection.
+        db.close();
+      }
+    };
+  });
+}
+async function refreshUsage() {
   if (demo || pending || !latest || ['REUSED','PENDING','FAILED'].includes(latest.status)) return;
+  const snapshot = latest;
   try {
-    if (localStorage.getItem(prefix + latest.tx) === null) return;
-    latest = {...latest,status:'REUSED',localMark:'EXISTING'};
+    const status = await usage(prefix + snapshot.tx);
+    if (status !== 'EXISTING' || latest !== snapshot || pending) return;
+    // Keep this exact result's identity across an asynchronous export check.
+    snapshot.status = 'REUSED';
+    snapshot.localMark = 'EXISTING';
   } catch {
+    if (latest !== snapshot || pending) return;
     latest = null;
     fail = true;
   }
@@ -128,11 +195,9 @@ $('save').onclick = async () => {
   render();
   try {
     if (!navigator.locks?.request) throw new Error('Web Locks unavailable');
-    const localMark = await navigator.locks.request(key, {signal:AbortSignal.timeout(5000)}, () => {
-      if (localStorage.getItem(key) !== null) return 'EXISTING';
-      localStorage.setItem(key,'1');
-      return 'CREATED';
-    });
+    const localMark = await navigator.locks.request(key, {signal:AbortSignal.timeout(5000)},
+      () => usage(key, true));
+    if (!['EXISTING','CREATED'].includes(localMark)) throw new Error('Unconfirmed mark');
     latest = {...receipt,status:'REUSED',localMark};
   } catch {
     latest = null;
@@ -142,10 +207,11 @@ $('save').onclick = async () => {
     render();
   }
 };
-$('export').onclick = () => {
-  if (pending) return;
-  refreshUsage();
-  if (!latest) return;
+$('export').onclick = async () => {
+  if (pending || !latest) return;
+  const snapshot = latest;
+  await refreshUsage();
+  if (pending || latest !== snapshot) return;
   const url = URL.createObjectURL(new Blob([JSON.stringify(latest,null,2)], {type:'application/json'}));
   const a = document.createElement('a');
   a.href = url;
