@@ -12,6 +12,10 @@ The [saved public receipt](examples/mainnet.json) contains a transfer of **861.3
 2. Switch to Live lookup and select Check payment. The public endpoint is queried again. You can replace all fields with your own public transaction and invoice details. Use the token transfer sender for the optional payer check.
 3. Export the evidence as JSON. After independently confirming the invoice and payer, you can mark a matched hash as used in this browser.
 
+## Pilots and integration
+
+[Discuss a pilot or paid integration](https://github.com/cloudtrain16/starknet-invoice-check/issues/new?template=integration.yml) with a fictional example of your workflow. GitHub issues are public. Keep all private information, wallet addresses, invoices and transaction hashes out of your post.
+
 ## Run locally
 
 Node.js 22 or newer. No package installation. The first two commands work offline.
@@ -34,6 +38,21 @@ Serve this directory locally with Python 3 and open http://127.0.0.1:8765 in a b
 - Decode each amount from two unsigned 128-bit limbs. Sum credits and subtract outflows as integers at six decimal places. Zero-value transfers are ignored. The difference is net received minus expected.
 - Use MATCH, SHORT, OVER or NO_CREDIT for unambiguous results. A different expected payer, multiple payers, mint, self-payment or outgoing amount triggers REVIEW. A hash in the provided usage history gives REUSED. Reverts give FAILED. Insufficient finality gives PENDING. Malformed data or an RPC failure cannot produce MATCH.
 - The exported transfer indices are zero-based positions in the receipt event array. See the [Starknet RPC schema](https://github.com/starkware-libs/starknet-specs/blob/v0.10.3/api/starknet_api_openrpc.json) and [Cairo ERC-20 interface](https://docs.openzeppelin.com/contracts-cairo/3.x/api/erc20).
+
+## Two tabs, one transfer
+
+In live mode, the app reads local usage after the RPC lookup and again before exporting an unmarked result. It uses an exclusive [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API) per normalized transaction hash to recheck the existing marker before writing. Other open tabs refresh their views on storage updates. An unavailable lock or failed browser write cannot produce a success notice.
+
+On a successful first mark the export changes to `status: REUSED` with `localMark: CREATED`. Another tab that learns about the mark can report `localMark: EXISTING`. Subsequent lookups of a marked transaction return `REUSED`. A match by itself never reserves anything. Reload older tabs before using this version. All participating tabs must share the same origin and browser storage. Clearing that storage removes the mark.
+
+The browser regression tests use the saved mainnet receipt with a local server, simulated RPC reads and isolated Chrome profiles. The optional test dependency is separate from the app. With Chrome installed, run the following from the repository root. Set CHROME to your Chrome executable if using another path.
+
+```sh
+npm ci --prefix test --ignore-scripts --no-audit --no-fund
+npm test --prefix test
+```
+
+[View the automated replay](https://github.com/cloudtrain16/starknet-invoice-check/actions/workflows/receipts.yml).
 
 ## Limits and privacy
 

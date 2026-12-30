@@ -7,6 +7,8 @@ const clip = h => h.slice(0,7) + '…' + h.slice(-6);
 let cn = navigator.language.startsWith('zh');
 let demo = true, duplicate = false, latest, pending = false, fail = false;
 const statuses = {
+  MARKED:['Marked used here','此处已标记使用','This tab saved the local mark. Your accounting ledger has not been changed.','本页已保存使用标记，未操作你的财务账本。'],
+  MARK_FAILED:['Unable to mark','无法标记使用','Check browser storage and Web Locks support, then recheck the payment.','请检查浏览器存储权限和网页锁支持，再重新核对收款。'],
   MATCH:['✓ Amount matches','✓ 金额相符','Check the payer and invoice reference before booking.','入账前请核实付款人及发票归属。'],
   SHORT:['Short payment','到账不足','The net transfer is below the amount due.','实际净到账低于应收金额。'],
   OVER:['Overpayment','超额到账','Review the excess before booking.','请核实超出金额的归属。'],
@@ -34,7 +36,9 @@ function render() {
   $('demo').disabled = $('live').disabled = pending;
   const r = latest;
   $('proof').hidden = !r;
-  const msg = r ? statuses[r.status] : pending ? ['Checking…','核对中…','Querying Starknet mainnet.','正在查询 Starknet 主网。']
+  $('save').disabled = $('export').disabled = pending;
+  const msg = r ? statuses[r.localMark === 'CREATED' ? 'MARKED' : r.status] : pending ? ['Checking…','核对中…','Querying Starknet mainnet.','正在查询 Starknet 主网。']
+    : fail === 'mark' ? statuses.MARK_FAILED
     : fail ? ['Unable to verify','无法核实','Check inputs, browser storage and RPC access. No payment confirmed.','请检查输入、浏览器存储权限和节点连接。没有确认收款。']
     : ['Ready to check','等待核对','Enter the invoice details and check payment.','填写发票信息后点击核对收款。'];
   const title = document.createElement('b'), body = document.createElement('span');
@@ -63,8 +67,9 @@ async function run() {
   render();
   try {
     const tx = hex($('tx').value.trim());
-    const used = demo ? duplicate : localStorage.getItem(prefix + tx) !== null;
     const proof = demo ? {receipt:sample,chain:NETWORK,hash:tx} : await lookup(tx);
+    // A different tab may have reserved the hash during the three network reads.
+    const used = demo ? duplicate : localStorage.getItem(prefix + tx) !== null;
     latest = {...check({...proof, amount:$('amount').value, recipient:$('to').value.trim(),
       payer:$('payer').value.trim(), used:used ? [tx] : []}),
       source:demo ? 'Saved public receipt / fictional invoice' : RPC, checkedAt:new Date().toISOString()};
@@ -97,16 +102,49 @@ $('live').onclick = () => {
     reset();
   }
 };
-$('save').onclick = () => {
-  if (!demo && latest?.status === 'MATCH') {
-    try {
-      localStorage.setItem(prefix + latest.tx,'1');
-      latest = {...latest,status:'REUSED'};
-    } catch { latest = null; fail = true; }
+// Keep the v1 marker so pre-existing browser history continues to count.
+// The lock protects the read AND write. Storage events only refresh other views.
+function refreshUsage() {
+  if (demo || pending || !latest || ['REUSED','PENDING','FAILED'].includes(latest.status)) return;
+  try {
+    if (localStorage.getItem(prefix + latest.tx) === null) return;
+    latest = {...latest,status:'REUSED',localMark:'EXISTING'};
+  } catch {
+    latest = null;
+    fail = true;
+  }
+  render();
+}
+window.addEventListener('storage',e=>{
+  if (latest && e.key === prefix + latest.tx) refreshUsage();
+});
+window.addEventListener('focus',refreshUsage);
+window.addEventListener('pageshow',refreshUsage);
+$('save').onclick = async () => {
+  if (demo || pending || latest?.status !== 'MATCH') return;
+  const receipt = latest;
+  const key = prefix + receipt.tx;
+  pending = true;
+  render();
+  try {
+    if (!navigator.locks?.request) throw new Error('Web Locks unavailable');
+    const localMark = await navigator.locks.request(key, {signal:AbortSignal.timeout(5000)}, () => {
+      if (localStorage.getItem(key) !== null) return 'EXISTING';
+      localStorage.setItem(key,'1');
+      return 'CREATED';
+    });
+    latest = {...receipt,status:'REUSED',localMark};
+  } catch {
+    latest = null;
+    fail = 'mark';
+  } finally {
+    pending = false;
     render();
   }
 };
 $('export').onclick = () => {
+  if (pending) return;
+  refreshUsage();
   if (!latest) return;
   const url = URL.createObjectURL(new Blob([JSON.stringify(latest,null,2)], {type:'application/json'}));
   const a = document.createElement('a');

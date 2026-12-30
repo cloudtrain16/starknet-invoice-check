@@ -1,0 +1,37 @@
+name: Integration or pilot inquiry · 接入与试用
+description: Discuss a workflow using synthetic examples only. 仅使用虚构示例说明需求。
+title: "[Integration] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not share invoices, payment details, transaction hashes, wallet addresses, credentials or contact information. Use fictional examples only. We can reply here on GitHub.
+
+        此页面公开可见。请勿提供真实发票、付款信息、交易哈希、钱包地址、密钥或联系方式。请只用虚构示例，后续可在此讨论。
+  - type: dropdown
+    id: need
+    attributes:
+      label: What are you interested in? · 希望了解哪项服务？
+      options:
+        - Paid integration or support · 付费接入或技术支持
+        - Pilot with sample data · 用示例数据试用
+        - Technical feedback · 技术反馈
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What should the tool check? · 需要核对什么？
+      description: Describe the workflow and the result you expect. 请描述使用场景和预期结果。
+      placeholder: "Example — Flag a previously used transfer before an invoice is marked paid."
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where should the result appear? · 在哪里查看结果？
+      options:
+        - Browser · 网页
+        - Command line · 命令行
+        - Accounting software or API · 财务系统或接口
+        - Other · 其他

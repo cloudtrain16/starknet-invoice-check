@@ -56,3 +56,8 @@ a{color:var(--mint);text-underline-offset:3px}
 #save{background:#e1f7ed;color:#075748;border-color:transparent}
 footer{font-size:13px;padding:22px 0 40px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.intro,footer{align-items:flex-start;flex-direction:column}.intro{margin:26px 0 20px;gap:20px}.card{padding:21px}.network{display:none}.nav{height:60px}strong{font-size:clamp(17px,5vw,25px)}.actions button{padding:9px 11px}.scenarios button{padding:6px 7px}input{font-size:16px}}
+#integration{display:flex;align-items:center;justify-content:space-between;gap:14px 22px;padding:18px 22px;margin-top:18px;border:1px solid #d5e5e0;background:#ebf3f0;border-radius:15px}
+#integration h2{font-size:16px;letter-spacing:-.15px}
+#integration p{font-size:13px;margin-top:2px}
+#integration a{font-size:14px;font-weight:650;flex-shrink:0}
+@media(max-width:720px){#integration{align-items:flex-start;flex-direction:column;padding:17px 19px;gap:9px}}
