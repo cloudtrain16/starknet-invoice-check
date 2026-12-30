@@ -54,6 +54,20 @@ npm test --prefix test
 
 [View the automated replay](https://github.com/cloudtrain16/starknet-invoice-check/actions/workflows/receipts.yml).
 
+## Hosted billing example
+
+Two fictional workspaces share a payer and a merchant. Both have an invoice for 49 USDC. The same receipt passes both individual amount checks. How should a hosted service handle the collision?
+
+Run the [offline example](examples/billing.test.mjs) with Node 22.22.0. It uses the experimental built-in SQLite module, two independent processes, synthetic receipts and a temporary database.
+
+```sh
+node --test examples/billing.test.mjs
+```
+
+[The review queue](examples/billing-review.mjs) has a single unique key per network and normalized transaction across all workspaces. The first matching submission creates a pending review. An identical retry leaves it pending. A competing workspace, invoice or changed payment binding freezes that review for both parties. Reopening the database and retrying either claim still returns CONFLICT. Neither result grants access, records revenue or identifies the rightful customer.
+
+The example is separate from the public web app. A service would need to authenticate each request, load the invoice from its own records, use server-side verified receipts, restrict access to stored billing data and resolve disputes before granting service. Accepting client-supplied evidence could let a stranger block a valid review. The example assumes one payment per transaction and does not resolve multiple payments to the same invoice.
+
 ## Limits and privacy
 
 The live lookup trusts one public RPC provider, PublicNode. It sends the transaction hash and block height. The endpoint also sees ordinary network metadata. Your invoice amount, expected payer and recipient inputs are evaluated locally. Opening the explorer sends the hash to that site. Exported records contain payment details.
