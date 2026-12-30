@@ -36,6 +36,21 @@ function example(scenario, hash, principal, paid, { fee = 0n, transferTo = recip
     result: check(input),
   };
 }
+// Compare two candidate orders to a single already-identified transfer.
+// The recipient is known. A pooled withdrawal address does not identify a buyer.
+function rounding(hash, received) {
+  const { input, order } = example('rounding', hash, 25012000n, received);
+  delete input.payer;
+  return {
+    scenario: 'rounding',
+    synthetic: true,
+    order,
+    input,
+    result: check(input),
+    comparison: check({ ...input, amount: '25.014000' }),
+    attributedTo: null,
+  };
+}
 function replay(attempts) {
   const sample = example('claim', '0xabc', 49000000n, 49000000n);
   const folder = mkdtempSync(join(tmpdir(), 'example-only-'));
@@ -86,5 +101,6 @@ const trials = {
     example('short', '0xf1', 80000000n, 79990000n),
     example('short', '0xf2', 80000000n, 80000000n),
   ],
+  rounding: [rounding('0x618', 25010000n), rounding('0x619', 25014000n)],
 };
 console.log(JSON.stringify(trials, null, 2));

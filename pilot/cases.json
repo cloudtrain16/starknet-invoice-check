@@ -495,5 +495,167 @@
         "difference": "0.000000"
       }
     }
+  ],
+  "rounding": [
+    {
+      "scenario": "rounding",
+      "synthetic": true,
+      "order": {
+        "principal": "25.012000",
+        "fee": "0.000000",
+        "transferTo": "0xb2",
+        "sent": "25.010000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0x618",
+        "receipt": {
+          "transaction_hash": "0x618",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x17d9f50",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "recipient": "0xb2",
+        "amount": "25.012000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0x618",
+        "recipient": "0xb2",
+        "expectedPayer": null,
+        "due": "25.012000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "SHORT",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "25.010000",
+        "difference": "-0.002000"
+      },
+      "comparison": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0x618",
+        "recipient": "0xb2",
+        "expectedPayer": null,
+        "due": "25.014000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "SHORT",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "25.010000",
+        "difference": "-0.004000"
+      },
+      "attributedTo": null
+    },
+    {
+      "scenario": "rounding",
+      "synthetic": true,
+      "order": {
+        "principal": "25.012000",
+        "fee": "0.000000",
+        "transferTo": "0xb2",
+        "sent": "25.014000"
+      },
+      "input": {
+        "chain": "0x534e5f4d41494e",
+        "hash": "0x619",
+        "receipt": {
+          "transaction_hash": "0x619",
+          "block_number": 42,
+          "block_hash": "0xff",
+          "execution_status": "SUCCEEDED",
+          "finality_status": "ACCEPTED_ON_L1",
+          "events": [
+            {
+              "from_address": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+              "keys": [
+                "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9",
+                "0xa1",
+                "0xb2"
+              ],
+              "data": [
+                "0x17daef0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        "recipient": "0xb2",
+        "amount": "25.012000"
+      },
+      "result": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0x619",
+        "recipient": "0xb2",
+        "expectedPayer": null,
+        "due": "25.012000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "OVER",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "25.014000",
+        "difference": "0.002000"
+      },
+      "comparison": {
+        "network": "SN_MAIN",
+        "token": "0x33068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "tx": "0x619",
+        "recipient": "0xb2",
+        "expectedPayer": null,
+        "due": "25.014000",
+        "finality": "ACCEPTED_ON_L1",
+        "execution": "SUCCEEDED",
+        "status": "MATCH",
+        "blockNumber": 42,
+        "blockHash": "0xff",
+        "indices": [
+          0
+        ],
+        "senders": [
+          "0xa1"
+        ],
+        "received": "25.014000",
+        "difference": "0.000000"
+      },
+      "attributedTo": null
+    }
   ]
 }

@@ -185,8 +185,8 @@ test('each paid pilot scenario and comparison downloads only its own synthetic r
   const ctx=await setup(t);
   const p=await ctx.newPage();
   const data=JSON.parse(await fs.readFile(path.join(__dirname,'../pilot/cases.json'),'utf8'));
-  const keys=['fees','short','address','claim'];
-  const labels=[['0.60','matches'],['0.01','matches'],['B','matches'],['conflict','One review']];
+  const keys=['fees','short','address','claim','rounding'];
+  const labels=[['0.60','matches'],['0.01','matches'],['B','matches'],['conflict','One review'],['Neither','Order B']];
   const errors=[];
   p.on('pageerror',err=>errors.push(err.message));
   await p.goto(new URL('pilot/#claim',root).href);
@@ -208,6 +208,21 @@ test('each paid pilot scenario and comparison downloads only its own synthetic r
   assert.deepEqual(errors,[]);
 });
 
+test('rounding link opens both exact differences and a one-receipt comparison',async t=>{
+  const ctx=await setup(t);
+  const p=await ctx.newPage();
+  await p.goto(new URL('pilot/#rounding',root).href);
+  await p.locator('#sample-report').waitFor();
+  assert.equal(await p.locator('#sample-report').getAttribute('data-scenario'),'rounding');
+  assert.match(await p.locator('#facts').innerText(),/25\.010[\s\S]*25\.012[\s\S]*0\.002[\s\S]*25\.014[\s\S]*0\.004/);
+  await p.click('#case-1');
+  assert.match(await p.locator('#verdict').innerText(),/Order B/);
+  await p.click('#lang');
+  assert.match(await p.locator('#detail').innerText(),/人工/);
+  await p.click('#case-0');
+  assert.match(await p.locator('#verdict').innerText(),/不足/);
+});
+
 test('pilot on narrow Chinese screens handles unknown links and keeps a safe printable page',async t=>{
   const ctx=await setup(t);
   const p=await ctx.newPage();
@@ -216,7 +231,7 @@ test('pilot on narrow Chinese screens handles unknown links and keeps a safe pri
   await p.locator('#sample-report').waitFor();
   assert.equal(await p.locator('#sample-report').getAttribute('data-scenario'),'fees');
   await p.click('#lang');
-  for(const k of ['fees','address','short','claim']){
+  for(const k of ['fees','address','short','claim','rounding']){
     await p.locator('a[href="#'+k+'"]').click();
     await p.waitForFunction(key=>document.querySelector('#sample-report').dataset.scenario===key,k);
     assert.match(await p.locator('#brief').innerText(),/试点/);

@@ -19,7 +19,7 @@ test('published examples are reproducible locally and contain no actual invoice 
   assert.deepEqual(JSON.parse(out), cases);
   const real = JSON.parse(readFileSync(new URL('./mainnet.json', import.meta.url)));
   assert.ok(!out.includes(real.transaction_hash));
-  assert.deepEqual(Object.keys(cases), ['fees', 'address', 'claim', 'short']);
+  assert.deepEqual(Object.keys(cases), ['fees', 'address', 'claim', 'short', 'rounding']);
   for (const [id, pair] of Object.entries(cases)) {
     assert.equal(pair.length, 2);
     for (const trial of pair) {
@@ -49,6 +49,26 @@ test('using principal alone leaves the fee outstanding, and one cent below is al
     short.map((c) => c.result.status),
     ['SHORT', 'MATCH'],
   );
+});
+test('one receipt checked against two order amounts never counts as two deposits', () => {
+  const [rounded, exact] = reports().rounding;
+  for (const [trial, statuses, gaps] of [
+    [rounded, ['SHORT', 'SHORT'], ['-0.002000', '-0.004000']],
+    [exact, ['OVER', 'MATCH'], ['0.002000', '0.000000']],
+  ]) {
+    assert.equal(trial.input.payer, undefined);
+    assert.equal(trial.result.due, '25.012000');
+    const b = trial.comparison;
+    assert.deepEqual(b, check({ ...trial.input, amount: '25.014000' }));
+    assert.equal(trial.result.tx, b.tx);
+    assert.equal(trial.result.received, b.received);
+    assert.deepEqual([trial.result.status, b.status], statuses);
+    assert.deepEqual([trial.result.difference, b.difference], gaps);
+    assert.equal(trial.attributedTo, null);
+  }
+  assert.equal(rounded.result.received, '25.010000');
+  assert.equal(exact.result.received, '25.014000');
+  assert.notEqual(rounded.result.tx, exact.result.tx);
 });
 test('two equal transfers to different deposit addresses only match their own orders', () => {
   const [b, a] = reports().address;

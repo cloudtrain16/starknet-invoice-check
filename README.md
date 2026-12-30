@@ -14,7 +14,7 @@ The [saved public receipt](examples/mainnet.json) contains a transfer of **861.3
 
 ## Pilots and integration
 
-[Try four review scenarios](https://cloudtrain16.github.io/starknet-invoice-check/pilot/) in English or Chinese. A paid pilot can cover one agreed workflow with a repeatable test, expected results and a report for a payment operations team. Scope, pricing and delivery dates are agreed separately.
+[Try five review scenarios](https://cloudtrain16.github.io/starknet-invoice-check/pilot/) in English or Chinese. A paid pilot can cover one agreed workflow with a repeatable test, expected results and a report for a payment operations team. Scope, pricing and delivery dates are agreed separately.
 
 | Compare two outcomes | What to check |
 | --- | --- |
@@ -22,6 +22,7 @@ The [saved public receipt](examples/mainnet.json) contains a transfer of **861.3
 | [Short first payment](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#short) | Check the difference before a top-up or refund is considered. |
 | [Two deposit addresses](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#address) | Match equal transfers to their actual destinations. |
 | [Two accounts](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#claim) | Distinguish an identical retry from two accounts claiming one transfer after a restart. |
+| [Rounded payment](https://cloudtrain16.github.io/starknet-invoice-check/pilot/#rounding) | Compare a single receipt to two order amounts. Keep the receipt unassigned even if the amount matches one order. |
 
 [Four payments, one order candidate](examples/statement.md) shows how a balanced statement can contain two transfers with the same buyer reference and one with no corresponding local sale.
 

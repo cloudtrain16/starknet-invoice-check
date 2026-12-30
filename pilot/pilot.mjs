@@ -7,7 +7,7 @@ const pick = (en, cn) => (zh ? cn : en);
 const tabs = [...document.querySelectorAll('.tabs a')];
 const texts = [...document.querySelectorAll('[data-cn]')];
 for (const n of texts) n.dataset.en = n.textContent;
-const names = ['fees', 'short', 'address', 'claim'];
+const names = tabs.map((a) => a.hash.slice(1));
 const num = (x) => x.replace(/(\.\d{2})0{4}$/, '$1');
 const usd = (x) => num(x) + ' USDC';
 const deposit = (addr) => (addr === '0xb2' ? 'A' : 'B');
@@ -16,6 +16,41 @@ function details(trial) {
   const { result: r, order: o, review, scenario: key } = trial;
   const gap = r.difference.replace(/^-/, '');
   const line = (en, cn, value) => [pick(en, cn), value];
+  if (key === 'rounding') {
+    const b = trial.comparison;
+    const exact = b.status === 'MATCH';
+    const mills = (value) => value.replace(/(\.\d{3})000$/, '$1') + ' USDC';
+    const delta = (row) => (row.status === 'OVER' ? '+' : '') + mills(row.difference);
+    return {
+      heading: pick('Which order fits this deposit?', '一笔收款，符合哪张订单？'),
+      toggles: [pick('Rounded to cents', '取整到分'), pick('Exact amount', '精确付款')],
+      tone: exact ? 'neutral' : 'warn',
+      verdict: exact
+        ? pick('Order B matches the amount', '金额与订单 B 相符')
+        : pick('Neither amount matches', '两张订单都不足额'),
+      detail: exact
+        ? pick(
+            'Only the amount matches. Check the original order and payment reference before assigning the transfer.',
+            '金额相符，仍需人工核对原订单和付款凭据，再决定款项归属。',
+          )
+        : pick(
+            'One receipt, two comparisons. Leave the transfer unassigned. A smaller gap alone cannot identify the order.',
+            '同一笔收款分别对照两张订单，保留给人工判断。差额更小也不能确定订单归属。',
+          ),
+      fields: [
+        line('Received once', '单笔实收', mills(r.received)),
+        line('Order A due', '订单 A 应收', mills(r.due)),
+        line('Difference for A', '对比 A 的差额', delta(r)),
+        line('Order B due', '订单 B 应收', mills(b.due)),
+        line('Difference for B', '对比 B 的差额', delta(b)),
+        line('Order assignment', '收款归属', pick('Unassigned', '未归单')),
+      ],
+      brief: pick(
+        'Could you quote a paid pilot for rounded USDC payments? We need a repeatable report comparing one known receipt with two fictional orders.',
+        '请为 USDC 取整差额复核试点报价。我们需要一份可以复验的报告，把一笔已知收款分别与两张虚构订单核对。',
+      ),
+    };
+  }
   if (key === 'claim') {
     const disputed = review.afterReopen.A === 'CONFLICT';
     return {
@@ -133,7 +168,9 @@ function render() {
     if (a.hash === '#' + selected) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  el('case-number').textContent = '0' + (names.indexOf(selected) + 1) + ' / 04';
+  el('case-number').textContent = [names.indexOf(selected) + 1, names.length]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(' / ');
   for (const i of [0, 1]) {
     el('case-' + i).textContent = v.toggles[i];
     el('case-' + i).setAttribute('aria-pressed', String(i === mode));
