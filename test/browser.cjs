@@ -173,7 +173,7 @@ test('team examples open without carrying the current invoice or calling a payme
   });
   await link.click();
   await p.locator('#sample-report').waitFor();
-  assert.equal(p.url(),origin+'/pilot/');
+  assert.equal(p.url(),new URL('./pilot/',root).href);
   assert.match(await p.locator('#verdict').innerText(),/0.60/);
   assert.equal(await p.locator('#contact').getAttribute('href'),'https://github.com/cloudtrain16/starknet-invoice-check/issues/new?template=integration.yml');
   assert.equal(await p.locator('#contact').getAttribute('rel'),'noreferrer');
